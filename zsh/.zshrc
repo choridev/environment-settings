@@ -122,15 +122,13 @@ alias sa='ssha'
 alias cl='clear'
 alias g='git'
 
-# SSH Agent
-if [[ -z "$SSH_AUTH_SOCK" ]]; then
-  [[ -r ~/.ssh-agent-info ]] && source ~/.ssh-agent-info >/dev/null
-  ssh-add -l &>/dev/null
-  if [[ $? == 2 ]]; then
-    (umask 077; ssh-agent -s > ~/.ssh-agent-info)
-    source ~/.ssh-agent-info >/dev/null
-  fi
+# >>> ssh-agent >>>
+ssh-add -l >/dev/null 2>&1
+if [ $? -ge 2 ]; then
+    rm -f "$SSH_AUTH_SOCK"
+    eval "$(ssh-agent -t 90d -a "$SSH_AUTH_SOCK" -s)" >/dev/null
 fi
+# <<< ssh-agent <<<
 
 # Prompt
 command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"

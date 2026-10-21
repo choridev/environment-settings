@@ -102,7 +102,16 @@ Plain `herdr` attaches to the persistent session it names `default`; passing `--
 `$HERDR_ENV` is Herdr's own marker for running inside Herdr, and its agent skill file tests it the same way. It is the test that matters most here: a Herdr pane inherits `SSH_TTY` from the login shell, so without it every new pane — and every split — would open another Herdr inside itself.
 
 ### Persistent SSH agent
-The shell keeps one agent alive across every session by caching its environment in `~/.ssh-agent-info`, and only spawns a new agent when the cached one cannot be reached. It deliberately never runs `ssh-add`: key loading is left to `AddKeysToAgent yes` in `~/.ssh/config`, which adds a key to the agent the first time it is actually used. See the [`ssh`](../ssh) directory for that side of the setup.
+The shell keeps one agent alive on a fixed socket, `~/.ssh/agent.sock`, so every session and every pane talks to the same agent. When nothing answers on that socket, it clears the stale socket file and starts a new agent there with a 90-day key lifetime. It deliberately never runs `ssh-add`: key loading is left to `AddKeysToAgent yes` in `~/.ssh/config`, which adds a key to the agent the first time it is actually used. Commit signing does not go through `ssh`, so after a reboot run `ssh-add` once before the first signed commit. See the [`ssh`](../ssh) directory for that side of the setup.
+
+> [!IMPORTANT]
+> The socket path comes from `~/.zshenv`, which this repository does not manage. Add this line on each machine:
+>
+> ```shell
+> export SSH_AUTH_SOCK="$HOME/.ssh/agent.sock"
+> ```
+>
+> Zsh reads `~/.zshenv` in every shell, including the non-interactive ones that tools such as Claude Code run commands in. `~/.zshrc` is read by interactive shells only, so the export cannot live there.
 
 ## 🔍 `ssha` — SSH Host Picker
 
