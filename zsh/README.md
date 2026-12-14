@@ -92,14 +92,12 @@ The same block also refreshes `~/.claude/skills/herdr/SKILL.md` from `herdr --sk
 On a machine without Herdr the whole block is skipped: `command -v herdr` fails, so no directory is made and `fpath` is untouched.
 
 ### Automatic Multiplexer
-When the session is interactive, arrives over SSH, and is not already inside a multiplexer, the shell attaches to one. [Herdr](../herdr) is used where it is installed, and [tmux](../tmux) otherwise. Local shells are left alone.
+When the session is interactive, arrives over SSH, and is not already inside Herdr, the shell attaches to [Herdr](../herdr). Machines without Herdr get a plain shell. Local shells are left alone.
 
-Plain `herdr` attaches to the persistent session it names `default`; passing `--session` with the hostname would fragment that into a second one. Tmux keeps the session named `main` with its window named after the hostname.
+Plain `herdr` attaches to the persistent session it names `default`; passing `--session` with the hostname would fragment that into a second one.
 
 > [!NOTE]
-> The guard checks that **both** `$HERDR_ENV` and `$TMUX` are empty. Each multiplexer sets only its own variable, so testing `$TMUX` alone would start Herdr inside every tmux pane.
-
-`$HERDR_ENV` is Herdr's own marker for running inside Herdr, and its agent skill file tests it the same way. It is the test that matters most here: a Herdr pane inherits `SSH_TTY` from the login shell, so without it every new pane — and every split — would open another Herdr inside itself.
+> The guard checks that `$HERDR_ENV` is empty. A Herdr pane inherits `SSH_TTY` from the login shell, so without it every new pane — and every split — would open another Herdr inside itself. `$HERDR_ENV` is Herdr's own marker for running inside Herdr, and its agent skill file tests it the same way.
 
 ### Persistent SSH agent
 The shell keeps one agent alive on a fixed socket, `~/.ssh/agent.sock`, so every session and every pane talks to the same agent. When nothing answers on that socket, it clears the stale socket file and starts a new agent there with a 90-day key lifetime. It deliberately never runs `ssh-add`: key loading is left to `AddKeysToAgent yes` in `~/.ssh/config`, which adds a key to the agent the first time it is actually used. Commit signing does not go through `ssh`, so after a reboot run `ssh-add` once before the first signed commit. See the [`ssh`](../ssh) directory for that side of the setup.
@@ -137,15 +135,15 @@ Reachability is probed with `ssh-keyscan` in the background and cached for a day
 
 ### Picker Keys
 - `Enter`: Connect in the current shell.
-- `Ctrl + s`: Open the connection in a new pane below. *(inside a multiplexer only)*
-- `Ctrl + o`: Open the connection in a new pane to the right. *(inside a multiplexer only)*
-- `Ctrl + n`: Open the connection in a new window (tmux) or tab (Herdr) named after the host. *(inside a multiplexer only)*
+- `Ctrl + s`: Open the connection in a new pane below. *(inside Herdr only)*
+- `Ctrl + o`: Open the connection in a new pane to the right. *(inside Herdr only)*
+- `Ctrl + n`: Open the connection in a new tab named after the host. *(inside Herdr only)*
 
-These three work in both tmux and Herdr. `$TMUX` is checked first, because locally Herdr is the outer multiplexer that spawns the shells — when both markers are set, the session in front of you is the tmux one nested inside a Herdr pane. Outside both, only `Enter` is offered.
+Outside Herdr, only `Enter` is offered.
 
 All three take the same two steps: open a pane running a shell, then type `ssh …` into it. The pane therefore stays open when the connection ends rather than closing with it, and the command sits in that shell's history, ready to re-run with `↑`. The receiving shell re-splits whatever arrives, so `ssha` quotes each word itself and a host with a space in its name survives.
 
-They differ in the details. tmux prints the new pane's id; Herdr answers with JSON, so its `pane_id` is read out of the reply. tmux needs an explicit `-c` to open the pane in the current directory, which Herdr inherits on its own, and Herdr needs an explicit `pane focus`, since it leaves the new pane unfocused where tmux hands it over.
+Herdr answers with JSON, so the new pane's `pane_id` is read out of the reply. The pane inherits the current directory on its own, and `--focus` hands it over, since Herdr otherwise leaves the new pane unfocused.
 
 Tab completion for `ssha` is wired to the same host list.
 
@@ -153,7 +151,6 @@ Tab completion for `ssha` is wired to the same host list.
 
 - `l` / `ll`: `ls -F` / `ls -alFh`
 - `vi`: Open `nvim`
-- `tm`: `tmux`
 - `sa`: `ssha`
 - `g`: `git`
 - `cl`: `clear`

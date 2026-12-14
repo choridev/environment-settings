@@ -7,25 +7,18 @@ export EDITOR=nvim VISUAL=nvim
 # flash past. A file argument pages either way.
 export LESS='-R'
 
-# Multiplexer: Herdr where it exists, Tmux on machines without it.
+# Multiplexer: Herdr where it exists. Machines without it get a plain shell.
 #
-# Both variables have to be clear, not just one. Each multiplexer sets only its
-# own, so testing $TMUX alone would start Herdr inside every Tmux pane. A Herdr
-# pane inherits SSH_TTY from the login shell, so without the $HERDR_ENV test
-# every new pane — and every split — would open another Herdr inside itself.
-# That variable is Herdr's own marker for running inside Herdr; its agent skill
-# file checks it the same way.
+# A Herdr pane inherits SSH_TTY from the login shell, so without the $HERDR_ENV
+# test every new pane — and every split — would open another Herdr inside
+# itself. That variable is Herdr's own marker for running inside Herdr; its
+# agent skill file checks it the same way.
 #
 # Plain `herdr` attaches to the persistent session it names 'default'; passing
-# --session with the hostname would fragment that into a second one. Tmux keeps
-# the single 'main' session it always used, hostname on the first window.
-if [[ -o interactive ]] && [[ -n "$SSH_TTY" ]] \
-   && [[ -z "$HERDR_ENV" ]] && [[ -z "$TMUX" ]]; then
-    if command -v herdr >/dev/null 2>&1; then
-        herdr
-    elif command -v tmux >/dev/null 2>&1; then
-        tmux new-session -A -s main -n "$(hostname -s)"
-    fi
+# --session with the hostname would fragment that into a second one.
+if [[ -o interactive ]] && [[ -n "$SSH_TTY" ]] && [[ -z "$HERDR_ENV" ]] \
+   && command -v herdr >/dev/null 2>&1; then
+    herdr
 fi
 
 # Color
@@ -116,7 +109,6 @@ alias ll='ls -alFh'
 alias grep='grep --color=auto'
 diff --color /dev/null /dev/null >/dev/null 2>&1 && alias diff='diff --color'
 alias vi='nvim'
-alias tm='tmux'
 alias hr='herdr'
 alias sa='ssha'
 alias cl='clear'

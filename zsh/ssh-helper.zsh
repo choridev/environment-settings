@@ -277,7 +277,7 @@ _ssha_colorize_hosts() {
   done
 }
 
-# ======== Host picker + tmux ========
+# ======== Host picker + Herdr ========
 
 _pick_host() {
   local query="$1"
@@ -304,12 +304,9 @@ _pick_host() {
     )
 
     local use_expect=0
-    if [[ -n "$TMUX" || -n "$HERDR_ENV" ]]; then
-      # Herdr calls it a tab, Tmux a window; the key is the same either way.
-      local hdr=$'\033[2mENTER:connect | ctrl-s:split ─ | ctrl-o:split │ | ctrl-n:new window\033[0m'
-      [[ -n "$HERDR_ENV" ]] && hdr=$'\033[2mENTER:connect | ctrl-s:split ─ | ctrl-o:split │ | ctrl-n:new tab\033[0m'
+    if [[ -n "$HERDR_ENV" ]]; then
       fzf_opts+=(
-        --header="$hdr"
+        --header=$'\033[2mENTER:connect | ctrl-s:split ─ | ctrl-o:split │ | ctrl-n:new tab\033[0m'
         --expect='ctrl-s,ctrl-o,ctrl-n'
       )
       use_expect=1
@@ -360,8 +357,7 @@ _ssha_cmdline() {
   print -r -- "${(q)cmd[@]}"
 }
 
-# Tmux reports the new pane on stdout; Herdr answers with JSON, whose only
-# "pane_id" is the new pane's.
+# Herdr answers with JSON, whose only "pane_id" is the new pane's.
 _ssha_herdr_pane_id() {
   grep -o '"pane_id":"[^"]*"' | head -1 | sed 's/.*:"//;s/"$//'
 }
@@ -373,20 +369,13 @@ _ssha_no_pane() {
   ssh "${@:2}"
 }
 
-_ssha_type_tmux() {
-  local pane=$1; shift
-  [[ -n "$pane" ]] || { _ssha_no_pane tmux "$@"; return }
-  tmux send-keys -t "$pane" "$(_ssha_cmdline "$@")" C-m
-}
-
 _ssha_type_herdr() {
   local pane=$1; shift
   [[ -n "$pane" ]] || { _ssha_no_pane herdr "$@"; return }
   herdr pane run "$pane" "$(_ssha_cmdline "$@")" >/dev/null
 }
 
-# '--focus' hands the new pane over the way Tmux does; without it Herdr leaves
-# the focus behind. It is in neither `herdr pane split --help` nor the socket API
+# '--focus' hands the new pane over; without it Herdr leaves the focus behind. It is in neither `herdr pane split --help` nor the socket API
 # docs, but the reply comes back with "focused":true.
 _ssha_herdr_split() {
   local direction=$1; shift
@@ -397,47 +386,25 @@ _ssha_connect() {
   local key="$1" host="$2"
   shift 2
 
-  # Tmux is checked first: locally Herdr is the outer multiplexer that spawns the
-  # shells, so when both markers are set the session in front of you is the Tmux
-  # one nested inside a Herdr pane.
-  #
-  # Tmux alone needs '-c' — it opens the pane in the session's directory rather
-  # than this pane's.
-  case "$key" in
-    ctrl-s)
-      if [[ -n "$TMUX" ]]; then
-        echo "-> tmux split horizontal: ssh $host $*"
-        _ssha_type_tmux "$(tmux split-window -c '#{pane_current_path}' -P -F '#{pane_id}')" "$host" "$@"
-        return
-      elif [[ -n "$HERDR_ENV" ]]; then
+  if [[ -n "$HERDR_ENV" ]]; then
+    case "$key" in
+      ctrl-s)
         echo "-> herdr pane below: ssh $host $*"
         _ssha_herdr_split down "$host" "$@"
         return
-      fi
-      ;;
-    ctrl-o)
-      if [[ -n "$TMUX" ]]; then
-        echo "-> tmux split vertical: ssh $host $*"
-        _ssha_type_tmux "$(tmux split-window -h -c '#{pane_current_path}' -P -F '#{pane_id}')" "$host" "$@"
-        return
-      elif [[ -n "$HERDR_ENV" ]]; then
+        ;;
+      ctrl-o)
         echo "-> herdr pane right: ssh $host $*"
         _ssha_herdr_split right "$host" "$@"
         return
-      fi
-      ;;
-    ctrl-n)
-      if [[ -n "$TMUX" ]]; then
-        echo "-> tmux window: ssh $host $*"
-        _ssha_type_tmux "$(tmux new-window -n "$host" -c '#{pane_current_path}' -P -F '#{pane_id}')" "$host" "$@"
-        return
-      elif [[ -n "$HERDR_ENV" ]]; then
+        ;;
+      ctrl-n)
         echo "-> herdr tab: ssh $host $*"
         _ssha_type_herdr "$(herdr tab create --focus --label "$host" | _ssha_herdr_pane_id)" "$host" "$@"
         return
-      fi
-      ;;
-  esac
+        ;;
+    esac
+  fi
 
   echo "-> ssh $host $*"
   ssh "$host" "$@"
