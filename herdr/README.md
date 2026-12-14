@@ -1,8 +1,8 @@
 # My Herdr Configuration
 
-A [Herdr](https://herdr.dev) configuration (`config.toml`) keyed to match the Tmux setup in this repository, so the same fingers work in both.
+A [Herdr](https://herdr.dev) configuration (`config.toml`).
 
-Herdr is a terminal workspace manager built around AI coding agents. It is prefix-driven like Tmux, so porting the Tmux keymap is a matter of renaming keys rather than rebuilding it around modes.
+Herdr is a terminal workspace manager built around AI coding agents.
 
 ## ⚠️ Requirements
 - **[Herdr](https://herdr.dev)** — `install.sh` refuses to run without it
@@ -43,7 +43,7 @@ chmod +x install.sh
 
 ## ✨ Features & Settings
 
-- **Tmux Prefix**: `Ctrl + t`, replacing Herdr's own `Ctrl + b`, matching [`../tmux`](../tmux).
+- **Prefix**: `Ctrl + t`, replacing Herdr's own `Ctrl + b`.
 - **Theme Follows the Terminal**: `auto_switch` with `catppuccin-latte` for light and `catppuccin` for dark, so the colours track the host terminal instead of being pinned to one.
 - **Onboarding Off**: `onboarding = false` skips the first-run walkthrough.
 - **In-App Toasts**: `ui.toast.delivery = "herdr"`, on from `off`. Fires when a background agent finishes or needs input, and only if it is still in that state a second later. `terminal` and `system` hand the popup to the host instead, which a session reached over SSH cannot rely on. The copied-to-clipboard popup is separate and on by default.
@@ -63,10 +63,10 @@ Press **`Ctrl + t`** first, then:
 
 ### Panes
 
-- `\`: Split into two panes side by side. Herdr names this `split_vertical` after the divider, the same convention the `.tmux.conf` comments use.
+- `\`: Split into two panes side by side. Herdr names this `split_vertical` after the divider.
 - `-`: Split into two panes stacked top and bottom (`split_horizontal`).
 - `[` / `]`: Previous / next pane.
-- `;`: Rename the pane. Next to the `,` that renames a tab; Herdr's own `prefix+shift+p` went to the pull-request popup, and Tmux's last-pane on `;` is given up for this.
+- `;`: Rename the pane. Next to the `,` that renames a tab; Herdr's own `prefix+shift+p` went to the pull-request popup.
 - `h` `j` `k` `l` or `←` `↓` `↑` `→`: Move focus in that direction. Both sets work.
 - `v`: Copy mode. `h` `j` `k` `l`, `w`/`b`/`e`, `{`/`}` and `PageUp`/`PageDown` to move, `/` or `?` to search and `n`/`N` to repeat, `v` or Space to select, `y` to copy, `q` to leave. Herdr's default is `[`, taken here by pane cycling.
 - `e`: Open the whole scrollback in `$EDITOR`.
@@ -74,10 +74,10 @@ Press **`Ctrl + t`** first, then:
 - `z`: Zoom. `r`: Resize mode.
 
 > [!NOTE]
-> Herdr binds `close_pane` to `prefix+x` and `close_tab` to `prefix+shift+x`, and both take effect immediately. Both are emptied here. Tmux wraps its `x` and `&` in `confirm-before`; Herdr prompts only where a close ends something larger — a workspace, via `ui.confirm_close`, since 0.9.2 the last tab in one, and since 0.9.4 its only pane. Any other pane closes without asking. Exit the shell to close a pane; closing the last pane in a tab closes the tab.
+> Herdr binds `close_pane` to `prefix+x` and `close_tab` to `prefix+shift+x`, and both take effect immediately. Both are emptied here. Herdr prompts only where a close ends something larger — a workspace, via `ui.confirm_close`, since 0.9.2 the last tab in one, and since 0.9.4 its only pane. Any other pane closes without asking. Exit the shell to close a pane; closing the last pane in a tab closes the tab.
 
 > [!NOTE]
-> `{` and `}` are `swap_pane_left` / `swap_pane_right`, not an exact port: Tmux's `swap-pane -U` / `-D` walk the pane order, while Herdr swaps with whatever sits in a given direction. In a plain row or column the two agree; in a nested layout they can differ. Only the horizontal pair is moved; `swap_pane_up` and `swap_pane_down` stay on their `prefix+shift+k` / `prefix+shift+j` defaults, so vertical swapping is there without a `.tmux.conf` counterpart.
+> `{` and `}` are `swap_pane_left` / `swap_pane_right`. Herdr swaps with whatever sits in the given direction, not with the next pane in order. Only the horizontal pair is moved; `swap_pane_up` and `swap_pane_down` stay on their `prefix+shift+k` / `prefix+shift+j` defaults.
 
 > [!IMPORTANT]
 > **`herdr --default-config` is not the whole list of settable keys, and `--help` is not the whole list of CLI flags.** `copy_mode` and `swap_pane_*` are missing from that output, and `workspace close --group` is missing from its own `--help`. The gap moves rather than closing: `advanced.scrollback_limit_bytes` and `pane split --focus` were both on this list until 0.9.0 began listing them. Earlier revisions of this file recorded `copy_mode`, `swap_pane_*` and `scrollback_limit_bytes` as things Herdr could not do at all.
@@ -88,13 +88,11 @@ Press **`Ctrl + t`** first, then:
 
 ### Tabs
 
-A Herdr **tab** is what Tmux calls a **window**.
-
 - `c`: New tab. `n` / `p`: Next / previous tab. `1`–`9`: Jump to that tab.
 - `,`: Rename the current tab.
 - `<` / `>`: Move the current tab left or right along the tab bar.
 
-`c`, `n`, `p` and `1`–`9` are already Herdr's defaults and match Tmux as they stand. Herdr has no sub-modes competing for those letters, so `p` means *previous tab* here rather than being spent on entering a mode.
+`c`, `n`, `p` and `1`–`9` are Herdr's defaults.
 
 ### Agents
 
@@ -140,10 +138,3 @@ Herdr's defaults are the other way round: workspaces on the arrow keys, panes on
 
 > [!NOTE]
 > `navigate_pane_down` and `navigate_pane_up` are set to the empty string rather than left out. Their defaults are `j` and `k`, and `herdr config check` accepts that overlap without complaining, which would leave it undecided at runtime which of the two moves. The left and right arrows are hardcoded by Herdr and keep working regardless.
-
-## 🔀 What Did Not Carry Over From Tmux
-
-- **Synchronised input.** No action for it. `herdr pane input` sets right-click routing, not input broadcast, so the `.tmux.conf`'s `i` has nothing to map onto.
-- **Layout presets.** No `next-layout` action, so Tmux's `Space` has no home, and neither does `select-layout -E`.
-- **Break pane out to a window.** No action for Tmux's `!`.
-- **`x` and `&` confirmation.** Herdr closes panes and tabs without the `confirm-before` prompt Tmux wraps them in — `ui.confirm_close` covers only a workspace and, since 0.9.2 and 0.9.4, its last tab and only pane. So nothing here closes either one from the keyboard: `close_pane` and `close_tab` are both emptied, and `&` was never mapped. `prefix+shift+d` closes a workspace and does ask first.

@@ -1,5 +1,4 @@
-# Herdr configuration, keyed to match the Tmux setup in this repository so the
-# same fingers work in both. Only values that differ from Herdr's defaults are
+# Herdr configuration. Only values that differ from Herdr's defaults are
 # written out; `herdr --default-config` prints the full reference, and
 # `herdr config check` validates this file.
 
@@ -12,18 +11,15 @@ light_name = "catppuccin-latte"
 dark_name = "catppuccin"
 
 [keys]
-# Prefix: 'Ctrl+t', the same key the .tmux.conf uses, in place of Herdr's own
-# 'ctrl+b'. Herdr is prefix-driven like Tmux, so the prefix is a real prefix and
-# porting the keymap is renaming keys rather than building modes.
+# Prefix: 'Ctrl+t', in place of Herdr's own 'ctrl+b'.
 prefix = "ctrl+t"
 
 # ---------------------------------------------------------------------------
 # Panes
 # ---------------------------------------------------------------------------
 
-# Splits. Herdr names these after the divider, the same convention the
-# .tmux.conf comments use: split_vertical puts the new pane to the right,
-# split_horizontal puts it below. Confirmed against Herdr's own guide, which
+# Splits. Herdr names these after the divider: split_vertical puts the new pane
+# to the right, split_horizontal puts it below. Confirmed against Herdr's own guide, which
 # documents the defaults as "prefix+v (right) / prefix+minus (down)".
 #
 # A literal backslash must be spelled out. "prefix+\" is rejected by
@@ -31,18 +27,16 @@ prefix = "ctrl+t"
 split_vertical = "prefix+backslash"
 split_horizontal = "prefix+minus"
 
-# Tmux's '[' and ']'. Herdr cycles rather than stepping through an index, but
-# the direction is the same.
+# '[' and ']' step back and forth through the panes.
 cycle_pane_previous = "prefix+["
 cycle_pane_next = "prefix+]"
 
 # ';' sits next to the ',' that renames a tab. Herdr's default is prefix+shift+p,
-# wanted below for the pull-request popup. Tmux's ';' is last-pane, left unbound.
+# wanted below for the pull-request popup.
 rename_pane = "prefix+;"
 
 # Herdr binds close_pane to prefix+x and close_tab to prefix+shift+x, and both
-# take effect immediately. Tmux wraps its 'x' and '&' in confirm-before; Herdr
-# prompts only where a close ends something larger — a workspace, via
+# take effect immediately. Herdr prompts only where a close ends something larger — a workspace, via
 # ui.confirm_close, since 0.9.2 the last tab in one, and since 0.9.4 its only
 # pane. Any other pane closes without asking, and that close one key from the
 # prefix is not worth the keystroke it saves, so both are emptied.
@@ -53,7 +47,7 @@ rename_pane = "prefix+;"
 close_pane = ""
 close_tab = ""
 
-# Tmux's 'bind v copy-mode'. Herdr's own copy mode: hjkl, w/b/e, '/' and '?' to
+# Herdr's own copy mode: hjkl, w/b/e, '/' and '?' to
 # search, v or Space to select, y to copy, q to leave. Its default is prefix+[,
 # which the pane cycling above already uses, so it moves onto 'v' — free because
 # split_vertical went to the backslash.
@@ -67,9 +61,8 @@ copy_mode = "prefix+v"
 # and editable at length. Back on Herdr's own default key.
 edit_scrollback = "prefix+e"
 
-# hjkl, which is both Herdr's own default and the Vim answer, plus the arrow keys
-# Tmux uses for select-pane. One action takes a list of keys, so neither hand has
-# to move. The array form is absent from `herdr --default-config`, but
+# hjkl, which is both Herdr's own default and the Vim answer, plus the arrow
+# keys. One action takes a list of keys, so neither hand has to move. The array form is absent from `herdr --default-config`, but
 # `herdr config check` parses it and names any bad key inside it.
 focus_pane_left = ["prefix+h", "prefix+left"]
 focus_pane_down = ["prefix+j", "prefix+down"]
@@ -80,16 +73,11 @@ focus_pane_right = ["prefix+l", "prefix+right"]
 # Tabs
 # ---------------------------------------------------------------------------
 #
-# A Herdr tab is what Tmux calls a window.
-#
-# new_tab, next_tab, previous_tab and switch_tab already match Tmux and are
-# left at their defaults: prefix+c, prefix+n, prefix+p and prefix+1..9. Herdr
-# has no sub-modes competing for those letters, so 'p' means previous tab here
-# rather than being spent on entering a mode.
+# new_tab, next_tab, previous_tab and switch_tab are left at their defaults:
+# prefix+c, prefix+n, prefix+p and prefix+1..9.
 rename_tab = "prefix+,"
 
-# '<' and '>' move the tab along the tab bar. Not a Tmux binding — Tmux spends
-# these on menus that Herdr has no equivalent for, so the keys are free.
+# '<' and '>' move the tab along the tab bar.
 move_tab_previous = "prefix+<"
 move_tab_next = "prefix+>"
 
@@ -97,7 +85,7 @@ move_tab_next = "prefix+>"
 # Session
 # ---------------------------------------------------------------------------
 
-# Tmux's 'd'. Herdr's default is prefix+q.
+# 'd' for detach. Herdr's default is prefix+q.
 detach = "prefix+d"
 
 # ---------------------------------------------------------------------------
@@ -147,17 +135,14 @@ previous_agent = "prefix+shift+a"
 focus_agent = "prefix+ctrl+1..9"
 
 # ---------------------------------------------------------------------------
-# Swapping panes, Tmux's '{' and '}'
+# Swapping panes
 # ---------------------------------------------------------------------------
 #
 # swap_pane_* is missing from `herdr --default-config` the same way copy_mode is,
 # and listed in the Config reference the same way too. Only the horizontal pair
 # is moved here; up and down keep their prefix+shift+k / prefix+shift+j defaults,
-# which nothing else in this file claims.
-#
-# Not an exact port: Tmux's swap-pane -U/-D walk the pane order, while Herdr
-# swaps with whatever sits in a given direction. With a plain row or column the
-# two agree; in a nested layout they can differ.
+# which nothing else in this file claims. Herdr swaps with whatever sits in the
+# given direction, not with the next pane in order.
 swap_pane_left = "prefix+{"
 swap_pane_right = "prefix+}"
 
