@@ -2,7 +2,7 @@ return {
 	"mason-org/mason-lspconfig.nvim",
 	event = { "BufReadPre", "BufNewFile" }, -- no language server is needed until a buffer exists
 	opts = {
-		ensure_installed = { "lua_ls", "yamlls", "taplo", "marksman", "gopls" },
+		ensure_installed = { "lua_ls", "yamlls", "tombi", "marksman", "gopls" },
 	},
 	dependencies = {
 		{
